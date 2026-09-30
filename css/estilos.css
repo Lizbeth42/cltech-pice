@@ -1,0 +1,96 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background-color: #f1f3f6;
+    margin: 0;
+    padding: 0;
+    color: #2c3e50;
+}
+
+h1 {
+    text-align: center;
+    background-color: #1b3a5c;
+    color: #ffffff;
+    margin: 0;
+    padding: 30px 20px 10px;
+    font-size: 2rem;
+    letter-spacing: 0.5px;
+}
+
+body > p {
+    text-align: center;
+    background-color: #1b3a5c;
+    color: #cfd9e3;
+    margin: 0;
+    padding: 0 20px 25px;
+    font-size: 1rem;
+}
+
+.contenedor {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 24px;
+    max-width: 1100px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.tarjeta {
+    background-color: #ffffff;
+    border-radius: 10px;
+    padding: 24px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    text-align: center;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tarjeta:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 16px rgba(0,0,0,0.12);
+}
+
+.tarjeta h2 {
+    margin: 0 0 10px;
+    font-size: 1.15rem;
+    color: #1b3a5c;
+}
+
+.tarjeta p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #5a6b7b;
+}
+
+.tarjeta.activo {
+    border-top: 5px solid #2d7850;
+}
+
+.tarjeta.activo::before {
+    content: "● Activo";
+    display: block;
+    font-size: 0.75rem;
+    font-weight: bold;
+    color: #2d7850;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.tarjeta.pendiente {
+    border-top: 5px solid #d28214;
+    opacity: 0.85;
+}
+
+.tarjeta.pendiente::before {
+    content: "○ Pendiente";
+    display: block;
+    font-size: 0.75rem;
+    font-weight: bold;
+    color: #d28214;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
