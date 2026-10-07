@@ -21,9 +21,9 @@ mediante Git.
 - Servidor
 - Red
 - Base de datos
+- Dashboard de monitoreo
 
 ## Componentes planificados
-- Dashboard de monitoreo
 - Contenedores (Docker)
 - IoT
 - Telefonía IP (Asterisk)

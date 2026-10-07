@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Portal Empresarial</title>
-    <link rel="stylesheet" href="css/estilos.css?v=2">
+    <link rel="stylesheet" href="css/estilos.css?v=3">
 </head>
 <body>
     <div class="barra-superior">Universidad Técnica de Ambato · Ingeniería en Telecomunicaciones</div>
@@ -55,11 +55,14 @@
                 <p>MariaDB en funcionamiento</p>
             </section>
 
-            <section class="tarjeta pendiente">
+            <a class="enlace-tarjeta" href="dashboard.php">
+            <section class="tarjeta activo">
                 <div class="icono">&#128202;</div>
                 <h2>Dashboard</h2>
-                <p>Próximamente</p>
+                <p>Monitoreo del servidor en tiempo real</p>
+                <span class="ver">Abrir dashboard &rarr;</span>
             </section>
+            </a>
 
             <section class="tarjeta pendiente">
                 <div class="icono">&#128230;</div>
