@@ -1,4 +1,5 @@
 <?php
+require __DIR__ . "/datos.php"; $docker = leer_contenedores();
 date_default_timezone_set('America/Guayaquil');
 
 function puerto_abierto($puerto) {
@@ -61,7 +62,7 @@ $servicios = [
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="refresh" content="10">
     <title>Dashboard - Portal Empresarial</title>
-    <link rel="stylesheet" href="css/estilos.css?v=4">
+    <link rel="stylesheet" href="css/estilos.css?v=5">
 </head>
 <body>
     <div class="barra-superior">Universidad Técnica de Ambato · Ingeniería en Telecomunicaciones</div>
@@ -122,6 +123,27 @@ $servicios = [
             </div>
             <?php endforeach; ?>
         </div>
+
+        <h2 class="titulo-seccion" id="contenedores">Contenedores Docker</h2>
+        <div class="contenedor">
+            <?php if (empty($docker['lista'])): ?>
+            <div class="metrica"><h3>Sin datos</h3><div class="detalle">Aún no hay información de Docker. Espera un minuto y recarga.</div></div>
+            <?php endif; ?>
+            <?php foreach ($docker['lista'] as $c): $ok = ($c['estado'] === 'running'); ?>
+            <div class="metrica servicio <?= $ok ? 'ok' : 'caido' ?>">
+                <h3><?= htmlspecialchars($c['nombre']) ?></h3>
+                <div class="estado <?= $ok ? 'ok' : 'caido' ?>">
+                    <span class="punto <?= $ok ? '' : 'rojo' ?>"></span><?= $ok ? 'En ejecución' : 'Detenido' ?>
+                </div>
+                <div class="detalle"><?= htmlspecialchars($c['imagen']) ?></div>
+                <div class="detalle"><?= htmlspecialchars($c['detalle']) ?></div>
+                <div class="puerto"><?= $c['puertos'] !== '' ? htmlspecialchars($c['puertos']) : 'Sin puertos publicados' ?></div>
+            </div>
+            <?php endforeach; ?>
+        </div>
+        <?php if ($docker['edad'] !== null && $docker['edad'] > 180): ?>
+        <p class="aviso">Los datos de Docker tienen más de 3 minutos; revisa la tarea programada.</p>
+        <?php endif; ?>
 
         <div class="volver"><a href="index.php">&larr; Volver al portal</a></div>
     </main>

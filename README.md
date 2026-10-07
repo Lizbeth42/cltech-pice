@@ -22,9 +22,9 @@ mediante Git.
 - Red
 - Base de datos
 - Dashboard de monitoreo
+- Contenedores (Docker)
 
 ## Componentes planificados
-- Contenedores (Docker)
 - IoT
 - Telefonía IP (Asterisk)
 

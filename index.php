@@ -1,11 +1,12 @@
 <?php $ip = $_SERVER['SERVER_ADDR'] ?? 'No disponible'; ?>
+<?php require __DIR__ . "/datos.php"; $docker = leer_contenedores(); $corriendo = count(array_filter($docker["lista"], function ($c) { return $c["estado"] === "running"; })); ?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Portal Empresarial</title>
-    <link rel="stylesheet" href="css/estilos.css?v=4">
+    <link rel="stylesheet" href="css/estilos.css?v=5">
 </head>
 <body>
     <div class="barra-superior">Universidad Técnica de Ambato · Ingeniería en Telecomunicaciones</div>
@@ -64,11 +65,14 @@
             </section>
             </a>
 
-            <section class="tarjeta pendiente">
+            <a class="enlace-tarjeta" href="dashboard.php#contenedores">
+            <section class="tarjeta activo">
                 <div class="icono">&#128230;</div>
                 <h2>Contenedores</h2>
-                <p>Próximamente</p>
+                <p>Docker · <?= $corriendo ?> en ejecución</p>
+                <span class="ver">Ver detalle &rarr;</span>
             </section>
+            </a>
 
             <section class="tarjeta pendiente">
                 <div class="icono">&#128225;</div>
