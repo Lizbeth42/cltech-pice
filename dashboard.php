@@ -61,7 +61,7 @@ $servicios = [
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="refresh" content="10">
     <title>Dashboard - Portal Empresarial</title>
-    <link rel="stylesheet" href="css/estilos.css?v=3">
+    <link rel="stylesheet" href="css/estilos.css?v=4">
 </head>
 <body>
     <div class="barra-superior">Universidad Técnica de Ambato · Ingeniería en Telecomunicaciones</div>

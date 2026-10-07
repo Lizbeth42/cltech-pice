@@ -238,3 +238,41 @@ footer strong { color: #fff; }
 
 .volver { text-align: center; margin: -20px 0 50px; }
 .volver a { color: var(--azul); font-weight: 600; text-decoration: none; }
+
+/* ===== ACCESOS RAPIDOS ===== */
+.accesos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 18px;
+    margin: 24px 0 50px;
+}
+.acceso {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #fff;
+    border-radius: 12px;
+    padding: 16px 18px;
+    text-decoration: none;
+    color: var(--azul-oscuro);
+    box-shadow: 0 4px 14px rgba(15,42,74,0.08);
+    border-left: 5px solid var(--turquesa);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.acceso:hover {
+    transform: translateX(4px);
+    box-shadow: 0 10px 22px rgba(15,42,74,0.15);
+}
+.acceso-icono {
+    font-size: 1.6rem;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e6f9f7;
+    border-radius: 12px;
+    flex-shrink: 0;
+}
+.acceso strong { display: block; font-size: 1rem; }
+.acceso small { display: block; color: #64748b; font-size: 0.82rem; margin-top: 2px; }

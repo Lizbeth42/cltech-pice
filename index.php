@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Portal Empresarial</title>
-    <link rel="stylesheet" href="css/estilos.css?v=3">
+    <link rel="stylesheet" href="css/estilos.css?v=4">
 </head>
 <body>
     <div class="barra-superior">Universidad Técnica de Ambato · Ingeniería en Telecomunicaciones</div>
@@ -81,6 +81,26 @@
                 <h2>Telefonía IP</h2>
                 <p>Próximamente</p>
             </section>
+        </div>
+
+        <h2 class="titulo-seccion">Accesos rápidos</h2>
+        <div class="accesos">
+            <a class="acceso" href="dashboard.php">
+                <span class="acceso-icono">&#128202;</span>
+                <span><strong>Dashboard</strong><small>Monitoreo del servidor</small></span>
+            </a>
+            <a class="acceso" href="http://<?= htmlspecialchars($ip) ?>:8080/">
+                <span class="acceso-icono">&#127970;</span>
+                <span><strong>Sitio NOVATECH</strong><small>WordPress en Docker · puerto 8080</small></span>
+            </a>
+            <a class="acceso" href="http://<?= htmlspecialchars($ip) ?>:8080/wp-admin/">
+                <span class="acceso-icono">&#128736;</span>
+                <span><strong>Administración NOVATECH</strong><small>Panel de WordPress (Docker)</small></span>
+            </a>
+            <a class="acceso" href="http://<?= htmlspecialchars($ip) ?>/wordpress/">
+                <span class="acceso-icono">&#128221;</span>
+                <span><strong>WordPress del servidor</strong><small>Instalación de la Práctica 3</small></span>
+            </a>
         </div>
     </main>
 
