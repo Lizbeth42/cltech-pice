@@ -1,23 +1,35 @@
+<?php $ip = $_SERVER['SERVER_ADDR'] ?? 'No disponible'; ?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Portal Empresarial</title>
-    <link rel="stylesheet" href="css/estilos.css">
+    <link rel="stylesheet" href="css/estilos.css?v=2">
 </head>
 <body>
+    <div class="barra-superior">Universidad Técnica de Ambato · Ingeniería en Telecomunicaciones</div>
+
     <header class="hero">
         <span class="etiqueta">Comunicaciones Avanzadas</span>
         <h1>Portal Empresarial</h1>
         <p>Plataforma de Comunicaciones Empresariales</p>
 
-        <div class="resumen">
-            <div><strong id="total-activos">0</strong><span>Componentes activos</span></div>
-            <div><strong id="total-pendientes">0</strong><span>Componentes planificados</span></div>
-            <div><strong id="avance">0%</strong><span>Avance del proyecto</span></div>
+        <div class="ip-servidor">
+            <span class="punto"></span> Servidor: <strong><?= htmlspecialchars($ip) ?></strong>
         </div>
-        <div class="progreso"><span id="barra-avance"></span></div>
+
+        <div class="grafica">
+            <svg viewBox="0 0 140 140" class="dona" role="img" aria-label="Estado de los componentes">
+                <circle class="dona-fondo" cx="70" cy="70" r="54" transform="rotate(-90 70 70)"></circle>
+                <circle class="dona-activo" id="dona-activo" cx="70" cy="70" r="54" transform="rotate(-90 70 70)"></circle>
+                <text x="70" y="70" id="dona-texto">0/0</text>
+            </svg>
+            <ul class="leyenda">
+                <li><span class="color verde"></span><strong id="total-activos">0</strong> Activos</li>
+                <li><span class="color naranja"></span><strong id="total-pendientes">0</strong> Pendientes</li>
+            </ul>
+        </div>
     </header>
 
     <main>
@@ -28,6 +40,7 @@
                 <div class="icono">&#128421;</div>
                 <h2>Servidor</h2>
                 <p>Rocky Linux 8.10 - Apache activo</p>
+                <span class="ip">IP: <?= htmlspecialchars($ip) ?></span>
             </section>
 
             <section class="tarjeta activo">
@@ -69,10 +82,9 @@
     </main>
 
     <footer>
-        <strong>Universidad Técnica de Ambato</strong> · Ingeniería en Telecomunicaciones<br>
-        Lizbeth Muquinche · Vinicio Chimborazo
+        <strong>Lizbeth Muquinche</strong> · Comunicaciones Avanzadas
     </footer>
 
-    <script src="js/app.js"></script>
+    <script src="js/app.js?v=2"></script>
 </body>
 </html>
