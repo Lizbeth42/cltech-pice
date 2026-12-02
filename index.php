@@ -1,117 +1,143 @@
-<?php $ip = $_SERVER['SERVER_ADDR'] ?? 'No disponible'; ?>
-<?php require __DIR__ . "/datos.php"; $docker = leer_contenedores(); $corriendo = count(array_filter($docker["lista"], function ($c) { return $c["estado"] === "running"; })); ?>
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portal Empresarial</title>
-    <link rel="stylesheet" href="css/estilos.css?v=5">
-</head>
-<body>
-    <div class="barra-superior">Universidad Técnica de Ambato · Ingeniería en Telecomunicaciones</div>
+<?php
+// Dashboard principal del Portal PICE - CL TECH Components
+require_once __DIR__ . '/includes/auth.php';
+require_once __DIR__ . '/includes/metricas.php';
+require_once __DIR__ . '/includes/layout.php';
+$u = requiere_login();
 
-    <header class="hero">
-        <span class="etiqueta">Comunicaciones Avanzadas</span>
-        <h1>Portal Empresarial</h1>
-        <p>Plataforma de Comunicaciones Empresariales</p>
+// Primera carga desde el servidor; luego js/dashboard.js actualiza cada 3 s
+$cpu  = cpu_porcentaje();
+$ram  = memoria();
+$dsk  = disco();
+$up   = tiempo_activo();
+$sis  = info_sistema();
+$srv  = estado_servicios($SERVICIOS);
+$pbx  = estado_centrales($CENTRALES);
+$activos = count(array_filter($srv, fn($s) => $s['estado'] === 'activo'));
 
-        <div class="ip-servidor">
-            <span class="punto"></span> Servidor: <strong><?= htmlspecialchars($ip) ?></strong>
-        </div>
+$inc = ['Abierta' => 0, 'En proceso' => 0, 'Resuelta' => 0, 'Cerrada' => 0];
+$ultimas = [];
+$directorio = [];
+try {
+    foreach (db()->query("SELECT estado, COUNT(*) t FROM incidencias GROUP BY estado") as $r) {
+        $inc[$r['estado']] = (int)$r['t'];
+    }
+    $ultimas = db()->query("SELECT id, cliente, producto, prioridad, estado, sede FROM incidencias ORDER BY creado_en DESC LIMIT 5")->fetchAll();
+    $directorio = db()->query("SELECT extension, nombre, departamento, sede FROM directorio ORDER BY extension")->fetchAll();
+} catch (PDOException $ex) {
+}
 
-        <div class="grafica">
-            <svg viewBox="0 0 140 140" class="dona" role="img" aria-label="Estado de los componentes">
-                <circle class="dona-fondo" cx="70" cy="70" r="54" transform="rotate(-90 70 70)"></circle>
-                <circle class="dona-activo" id="dona-activo" cx="70" cy="70" r="54" transform="rotate(-90 70 70)"></circle>
-                <text x="70" y="70" id="dona-texto">0/0</text>
-            </svg>
-            <ul class="leyenda">
-                <li><span class="color verde"></span><strong id="total-activos">0</strong> Activos</li>
-                <li><span class="color naranja"></span><strong id="total-pendientes">0</strong> Pendientes</li>
-            </ul>
-        </div>
-    </header>
+function clase_pct(float $p): string
+{
+    return $p >= 85 ? 'bad' : ($p >= 60 ? 'warn' : 'ok');
+}
+$etiqueta = ['activo' => 'Operativo', 'caido' => 'Detenido', 'sin_configurar' => 'Por configurar'];
 
-    <main>
-        <h2 class="titulo-seccion">Componentes de la plataforma</h2>
+encabezado('Centro de operaciones', 'dashboard');
+?>
+<div id="alerta" class="alerta" hidden></div>
 
-        <div class="contenedor">
-            <section class="tarjeta activo">
-                <div class="icono">&#128421;</div>
-                <h2>Servidor</h2>
-                <p>Rocky Linux 8.10 - Apache activo</p>
-                <span class="ip">IP: <?= htmlspecialchars($ip) ?></span>
-            </section>
+<section class="kpis">
+  <div class="kpi">
+    <span class="kpi-t">Servidor</span>
+    <b class="kpi-v ok-text">Activo</b>
+    <small>Encendido: <span id="uptime"><?= e($up['texto']) ?></span></small>
+  </div>
+  <div class="kpi">
+    <span class="kpi-t">Servicios</span>
+    <b class="kpi-v" id="srv-total"><?= $activos ?> de <?= count($srv) ?></b>
+    <small>en funcionamiento</small>
+  </div>
+  <div class="kpi">
+    <span class="kpi-t">CPU</span>
+    <b class="kpi-v" id="cpu-v"><?= $cpu ?> %</b>
+    <div class="bar"><i id="cpu-b" class="<?= clase_pct($cpu) ?>" style="width:<?= $cpu ?>%"></i></div>
+    <small id="cpu-s"><?= $sis['nucleos'] ?> núcleo(s) · carga <?= implode(' / ', $sis['carga']) ?></small>
+  </div>
+  <div class="kpi">
+    <span class="kpi-t">Memoria RAM</span>
+    <b class="kpi-v" id="ram-v"><?= $ram['pct'] ?> %</b>
+    <div class="bar"><i id="ram-b" class="<?= clase_pct($ram['pct']) ?>" style="width:<?= $ram['pct'] ?>%"></i></div>
+    <small id="ram-s"><?= $ram['usada_mb'] ?> MB de <?= $ram['total_mb'] ?> MB</small>
+  </div>
+  <div class="kpi">
+    <span class="kpi-t">Almacenamiento</span>
+    <b class="kpi-v" id="dsk-v"><?= $dsk['pct'] ?> %</b>
+    <div class="bar"><i id="dsk-b" class="<?= clase_pct($dsk['pct']) ?>" style="width:<?= $dsk['pct'] ?>%"></i></div>
+    <small id="dsk-s"><?= $dsk['usado_gb'] ?> GB de <?= $dsk['total_gb'] ?> GB</small>
+  </div>
+  <a class="kpi link" href="incidencias.php?estado=Abierta">
+    <span class="kpi-t">Incidencias abiertas</span>
+    <b class="kpi-v" id="inc-abiertas"><?= $inc['Abierta'] ?></b>
+    <small><span id="inc-proceso"><?= $inc['En proceso'] ?></span> en proceso →</small>
+  </a>
+</section>
 
-            <section class="tarjeta activo">
-                <div class="icono">&#127760;</div>
-                <h2>Red</h2>
-                <p>Configuración de red operativa</p>
-            </section>
+<section class="grid-2">
+  <div class="card">
+    <div class="card-h">
+      <h2>Utilización de recursos</h2>
+      <span class="muted small">Actualizado <b id="hora"><?= date('H:i:s') ?></b> · cada 3 s</span>
+    </div>
+    <svg id="grafico" viewBox="0 0 600 220" preserveAspectRatio="none" aria-label="Gráfico de CPU y RAM"></svg>
+    <div class="leyenda"><span class="l-cpu">CPU</span><span class="l-ram">RAM</span><span class="muted small">Últimos 3 minutos</span></div>
+  </div>
 
-            <section class="tarjeta activo">
-                <div class="icono">&#128190;</div>
-                <h2>Base de datos</h2>
-                <p>MariaDB en funcionamiento</p>
-            </section>
+  <div class="card">
+    <div class="card-h"><h2>Estado de servicios</h2></div>
+    <ul class="servicios" id="servicios">
+      <?php foreach ($srv as $s): ?>
+        <li>
+          <span><?= e($s['nombre']) ?><small>Puerto <?= $s['puerto'] ?><?= $s['critico'] ? ' · crítico' : '' ?></small></span>
+          <em class="pill <?= $s['estado'] ?>"><?= $etiqueta[$s['estado']] ?></em>
+        </li>
+      <?php endforeach; ?>
+    </ul>
+  </div>
+</section>
 
-            <a class="enlace-tarjeta" href="dashboard.php">
-            <section class="tarjeta activo">
-                <div class="icono">&#128202;</div>
-                <h2>Dashboard</h2>
-                <p>Monitoreo del servidor en tiempo real</p>
-                <span class="ver">Abrir dashboard &rarr;</span>
-            </section>
-            </a>
+<section class="grid-3">
+  <div class="card">
+    <div class="card-h"><h2>Información del servidor</h2></div>
+    <dl class="info">
+      <dt>Equipo</dt><dd><?= e($sis['hostname']) ?></dd>
+      <dt>Dirección IP</dt><dd><code><?= e($sis['ip']) ?></code></dd>
+      <dt>Sistema</dt><dd><?= e($sis['os']) ?></dd>
+      <dt>Kernel</dt><dd><?= e($sis['kernel']) ?></dd>
+      <dt>PHP</dt><dd><?= e($sis['php']) ?></dd>
+      <dt>Usuario</dt><dd><?= e($u['usuario']) ?> (<?= e($u['rol']) ?>)</dd>
+    </dl>
+  </div>
 
-            <a class="enlace-tarjeta" href="dashboard.php#contenedores">
-            <section class="tarjeta activo">
-                <div class="icono">&#128230;</div>
-                <h2>Contenedores</h2>
-                <p>Docker · <?= $corriendo ?> en ejecución</p>
-                <span class="ver">Ver detalle &rarr;</span>
-            </section>
-            </a>
+  <div class="card">
+    <div class="card-h"><h2>Telefonía IP</h2><a href="directorio.php" class="small">Directorio →</a></div>
+    <ul class="servicios" id="centrales">
+      <?php foreach ($pbx as $c): ?>
+        <li>
+          <span><?= e($c['nombre']) ?><small><?= $c['ip'] ? e($c['ip']) : 'IP sin definir' ?> · Ext. <?= e($c['rango']) ?></small></span>
+          <em class="pill <?= $c['estado'] ?>"><?= $etiqueta[$c['estado']] ?></em>
+        </li>
+      <?php endforeach; ?>
+    </ul>
+    <table class="mini">
+      <?php foreach ($directorio as $d): ?>
+        <tr><td><b><?= e($d['extension']) ?></b></td><td><?= e($d['departamento']) ?></td><td class="muted"><?= e($d['sede']) ?></td></tr>
+      <?php endforeach; ?>
+    </table>
+  </div>
 
-            <section class="tarjeta pendiente">
-                <div class="icono">&#128225;</div>
-                <h2>IoT</h2>
-                <p>Próximamente</p>
-            </section>
-
-            <section class="tarjeta pendiente">
-                <div class="icono">&#128222;</div>
-                <h2>Telefonía IP</h2>
-                <p>Próximamente</p>
-            </section>
-        </div>
-
-        <h2 class="titulo-seccion">Accesos rápidos</h2>
-        <div class="accesos">
-            <a class="acceso" href="dashboard.php">
-                <span class="acceso-icono">&#128202;</span>
-                <span><strong>Dashboard</strong><small>Monitoreo del servidor</small></span>
-            </a>
-            <a class="acceso" href="http://<?= htmlspecialchars($ip) ?>:8080/">
-                <span class="acceso-icono">&#127970;</span>
-                <span><strong>Sitio NOVATECH</strong><small>WordPress en Docker · puerto 8080</small></span>
-            </a>
-            <a class="acceso" href="http://<?= htmlspecialchars($ip) ?>:8080/wp-admin/">
-                <span class="acceso-icono">&#128736;</span>
-                <span><strong>Administración NOVATECH</strong><small>Panel de WordPress (Docker)</small></span>
-            </a>
-            <a class="acceso" href="http://<?= htmlspecialchars($ip) ?>/wordpress/">
-                <span class="acceso-icono">&#128221;</span>
-                <span><strong>WordPress del servidor</strong><small>Instalación de la Práctica 3</small></span>
-            </a>
-        </div>
-    </main>
-
-    <footer>
-        <strong>Lizbeth Muquinche</strong> · Comunicaciones Avanzadas
-    </footer>
-
-    <script src="js/app.js?v=2"></script>
-</body>
-</html>
+  <div class="card">
+    <div class="card-h"><h2>Últimas incidencias</h2><a href="incidencias.php" class="small">Ver todas →</a></div>
+    <?php if (!$ultimas): ?><p class="muted">Sin incidencias registradas.</p><?php endif; ?>
+    <ul class="lista-inc">
+      <?php foreach ($ultimas as $i): ?>
+        <li>
+          <a href="incidencias.php?editar=<?= $i['id'] ?>"><b>INC-<?= str_pad($i['id'], 4, '0', STR_PAD_LEFT) ?></b> <?= e($i['producto']) ?></a>
+          <small><?= e($i['cliente']) ?> · <?= e($i['sede']) ?></small>
+          <span class="tags"><em class="tag p-<?= e(str_replace('í', 'i', mb_strtolower($i['prioridad']))) ?>"><?= e($i['prioridad']) ?></em><em class="tag e-<?= e(str_replace(' ', '', mb_strtolower($i['estado']))) ?>"><?= e($i['estado']) ?></em></span>
+        </li>
+      <?php endforeach; ?>
+    </ul>
+  </div>
+</section>
+<?php pie('js/dashboard.js'); ?>

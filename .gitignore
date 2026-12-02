@@ -1,3 +1,2 @@
-# Archivos generados automaticamente (no se versionan)
-data/*
-!data/.gitkeep
+config.php
+*.bak
